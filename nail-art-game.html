@@ -306,6 +306,17 @@
 
         .tools-section {
             margin-bottom: 20px;
+            transition: all 0.3s ease;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid transparent;
+        }
+
+        .tools-section.highlight {
+            background: rgba(253, 121, 168, 0.1);
+            border-color: #fd79a8;
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(232, 67, 147, 0.2);
         }
 
         .tools-section h3 {
@@ -846,7 +857,8 @@
             updateRequestList(randomCustomer);
             resetNailsVisual();
             updateStepIndicator();
-            updateInstruction('清洁指甲：选择🧼工具，然后点击每个指甲进行清洁。');
+            
+            selectTool('clean');
 
             showNotification(`欢迎 ${randomCustomer.name}！🎉`);
         }
@@ -925,10 +937,27 @@
             document.querySelectorAll('.step').forEach(step => {
                 step.addEventListener('click', () => {
                     const stepName = step.dataset.step;
-                    if (canStepBeAccessed(stepName)) {
+                    const stepIndex = steps.indexOf(stepName);
+                    const currentStepIndex = steps.indexOf(gameState.currentStep);
+                    
+                    if (stepIndex <= currentStepIndex || canStepBeAccessed(stepName)) {
                         gameState.currentStep = stepName;
                         updateStepIndicator();
                         updateInstructionForStep(stepName);
+                        
+                        if (stepName === 'clean') selectTool('clean');
+                        else if (stepName === 'shape') selectTool('shape');
+                        else if (stepName === 'base') selectTool('base');
+                        else if (stepName === 'top') selectTool('top');
+                    } else {
+                        const prevStepNames = {
+                            'shape': '清洁',
+                            'base': '修剪',
+                            'polish': '涂底油',
+                            'decorate': '涂指甲油',
+                            'top': '添加装饰'
+                        };
+                        showNotification(`请先完成${prevStepNames[stepName] || '前面的'}步骤！`);
                     }
                 });
             });
@@ -1065,28 +1094,35 @@
 
         function getErrorMessage(nail) {
             if (gameState.selectedTool === 'clean' && nail.clean) {
-                return '这个指甲已经清洁过了！';
+                return '这个指甲已经清洁过了！试试其他指甲吧~';
             }
             if (gameState.selectedTool === 'shape') {
-                if (!nail.clean) return '请先清洁指甲！';
-                if (nail.shaped) return '这个指甲已经修剪过了！';
+                if (!nail.clean) return '💡 提示：请先用🧼清洁工具清洁这个指甲！';
+                if (nail.shaped) return '这个指甲已经修剪过了！试试其他指甲吧~';
             }
             if (gameState.selectedTool === 'base') {
-                if (!nail.shaped) return '请先修剪指甲形状！';
-                if (nail.baseCoat) return '这个指甲已经涂过底油了！';
+                if (!nail.shaped) return '💡 提示：请先用✂️修剪工具修剪这个指甲！';
+                if (nail.baseCoat) return '这个指甲已经涂过底油了！试试其他指甲吧~';
             }
             if (gameState.selectedColor) {
-                if (!nail.baseCoat) return '请先涂底油！';
+                if (!nail.baseCoat) return '💡 提示：请先用💧工具给这个指甲涂底油！';
             }
             if (gameState.selectedDecoration) {
-                if (!nail.polishColor) return '请先涂指甲油！';
+                if (!nail.polishColor) return '💡 提示：请先给这个指甲涂上指甲油！';
             }
             if (gameState.selectedTool === 'top') {
-                if (!nail.polishColor) return '请先涂指甲油！';
-                if (nail.topCoat) return '这个指甲已经涂过亮油了！';
+                if (!nail.polishColor) return '💡 提示：请先给这个指甲涂上指甲油！';
+                if (nail.topCoat) return '这个指甲已经涂过亮油了！试试其他指甲吧~';
             }
             if (!gameState.selectedTool && !gameState.selectedColor && !gameState.selectedDecoration) {
-                return '请先选择一个工具或颜色！';
+                const currentStep = gameState.currentStep;
+                if (currentStep === 'polish') {
+                    return '💡 提示：请选择下方的指甲油颜色！';
+                } else if (currentStep === 'decorate') {
+                    return '💡 提示：请选择下方的装饰品！';
+                } else {
+                    return '💡 提示：请选择下方的工具！';
+                }
             }
             return null;
         }
@@ -1155,6 +1191,16 @@
             gameState.currentStep = nextStep;
             updateStepIndicator();
             updateInstructionForStep(nextStep);
+
+            if (nextStep === 'clean') {
+                selectTool('clean');
+            } else if (nextStep === 'shape') {
+                selectTool('shape');
+            } else if (nextStep === 'base') {
+                selectTool('base');
+            } else if (nextStep === 'top') {
+                selectTool('top');
+            }
         }
 
         function canStepBeAccessed(stepName) {
@@ -1195,6 +1241,20 @@
             currentStepEl.classList.add('active');
         }
 
+        function highlightToolSection(step) {
+            document.querySelectorAll('.tools-section').forEach(section => {
+                section.classList.remove('highlight');
+            });
+
+            if (step === 'clean' || step === 'shape' || step === 'base' || step === 'top') {
+                document.getElementById('toolsSection').classList.add('highlight');
+            } else if (step === 'polish') {
+                document.getElementById('colorsSection').classList.add('highlight');
+            } else if (step === 'decorate') {
+                document.getElementById('decorationsSection').classList.add('highlight');
+            }
+        }
+
         function updateInstructionForStep(step) {
             const instructions = {
                 'clean': '清洁指甲：选择🧼工具，然后点击每个指甲进行清洁。',
@@ -1205,6 +1265,7 @@
                 'top': '涂亮油：选择✨工具，然后点击每个指甲涂上亮油，让美甲更有光泽！'
             };
             updateInstruction(instructions[step] || '继续完成你的美甲吧！');
+            highlightToolSection(step);
         }
 
         function updateInstruction(text) {
