@@ -917,7 +917,20 @@
             }
         }
 
+        function initColorButtons() {
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                const color = btn.dataset.color;
+                if (color.startsWith('linear-gradient')) {
+                    btn.style.background = color;
+                } else {
+                    btn.style.backgroundColor = color;
+                }
+            });
+        }
+
         function initEventListeners() {
+            initColorButtons();
+
             document.querySelectorAll('.tool-btn').forEach(btn => {
                 btn.addEventListener('click', () => selectTool(btn.dataset.tool));
             });
@@ -1198,6 +1211,10 @@
                 selectTool('shape');
             } else if (nextStep === 'base') {
                 selectTool('base');
+            } else if (nextStep === 'polish') {
+                showNotification('💡 请在下方选择一个指甲油颜色，然后点击指甲！');
+            } else if (nextStep === 'decorate') {
+                showNotification('💡 请在下方选择一个装饰品，然后点击指甲添加！');
             } else if (nextStep === 'top') {
                 selectTool('top');
             }
@@ -1209,7 +1226,19 @@
             if (stepIndex === 0) return true;
             
             const prevStep = steps[stepIndex - 1];
-            return isStepCompleted(prevStep);
+            return isAtLeastOneNailDone(prevStep);
+        }
+
+        function isAtLeastOneNailDone(step) {
+            switch(step) {
+                case 'clean': return gameState.nails.some(n => n.clean);
+                case 'shape': return gameState.nails.some(n => n.shaped);
+                case 'base': return gameState.nails.some(n => n.baseCoat);
+                case 'polish': return gameState.nails.some(n => n.polishColor);
+                case 'decorate': return gameState.nails.some(n => n.decorations.length > 0);
+                case 'top': return gameState.nails.some(n => n.topCoat);
+                default: return false;
+            }
         }
 
         function isStepCompleted(step) {
@@ -1255,6 +1284,20 @@
             }
         }
 
+        function autoSelectFirstOption(step) {
+            if (step === 'polish') {
+                const firstColorBtn = document.querySelector('.color-btn');
+                if (firstColorBtn) {
+                    selectColor(firstColorBtn.dataset.color);
+                }
+            } else if (step === 'decorate') {
+                const firstDecoBtn = document.querySelector('.decoration-btn');
+                if (firstDecoBtn) {
+                    selectDecoration(firstDecoBtn.dataset.decoration);
+                }
+            }
+        }
+
         function updateInstructionForStep(step) {
             const instructions = {
                 'clean': '清洁指甲：选择🧼工具，然后点击每个指甲进行清洁。',
@@ -1266,6 +1309,7 @@
             };
             updateInstruction(instructions[step] || '继续完成你的美甲吧！');
             highlightToolSection(step);
+            autoSelectFirstOption(step);
         }
 
         function updateInstruction(text) {
