@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>可爱美甲工作室</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ffeaa7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #e84393;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            font-size: 1.2rem;
+            color: #2d3436;
+        }
+
+        .score-board span {
+            background: rgba(255,255,255,0.8);
+            padding: 10px 20px;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .customer-panel {
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            animation: fadeInLeft 0.8s ease-out;
+        }
+
+        .customer-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #fd79a8, #e84393);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4);
+        }
+
+        .customer-name {
+            text-align: center;
+            font-size: 1.3rem;
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+
+        .customer-request {
+            background: #fff5f8;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid #e84393;
+        }
+
+        .customer-request h3 {
+            color: #e84393;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .request-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+            font-size: 0.95rem;
+            color: #636e72;
+        }
+
+        .request-item.completed {
+            color: #00b894;
+            text-decoration: line-through;
+        }
+
+        .nail-studio {
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            animation: fadeInRight 0.8s ease-out;
+        }
+
+        .steps-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .step {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: #636e72;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .step.active {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4);
+        }
+
+        .step.completed {
+            background: #00b894;
+            color: white;
+        }
+
+        .hand-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            min-height: 300px;
+            perspective: 1000px;
+        }
+
+        .hand {
+            position: relative;
+            width: 400px;
+            height: 300px;
+            transform-style: preserve-3d;
+            animation: handFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes handFloat {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-10px) rotate(-5deg); }
+        }
+
+        .finger {
+            position: absolute;
+            width: 50px;
+            height: 150px;
+            background: linear-gradient(180deg, #ffcdb2 0%, #ffb4a2 100%);
+            border-radius: 25px 25px 15px 15px;
+            box-shadow: inset -5px 0 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .finger:hover {
+            transform: scale(1.05);
+        }
+
+        .finger.selected {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(232, 67, 147, 0.6);
+        }
+
+        .finger-1 { left: 50px; top: 0; height: 140px; }
+        .finger-2 { left: 110px; top: -20px; height: 160px; }
+        .finger-3 { left: 170px; top: -30px; height: 170px; }
+        .finger-4 { left: 230px; top: -10px; height: 150px; }
+        .finger-5 { left: 290px; top: 20px; height: 120px; }
+
+        .nail {
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 40px;
+            background: linear-gradient(180deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-radius: 10px 10px 5px 5px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nail:hover {
+            transform: translateX(-50%) scale(1.1);
+        }
+
+        .nail.clean {
+            background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .nail.shaped {
+            border-radius: 50% 50% 5px 5px;
+        }
+
+        .nail.base-coat {
+            position: relative;
+        }
+
+        .nail.base-coat::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.8) 100%);
+        }
+
+        .nail-polish {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 0;
+            transition: height 0.5s ease-out;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .nail.decorated {
+            position: relative;
+        }
+
+        .top-coat {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 50%, rgba(255,255,255,0.2) 100%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .nail.glossy .top-coat {
+            opacity: 1;
+        }
+
+        .decorations-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .decoration-item {
+            position: absolute;
+            font-size: 12px;
+            pointer-events: none;
+        }
+
+        .tools-panel {
+            grid-column: 1 / -1;
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .tools-section {
+            margin-bottom: 20px;
+        }
+
+        .tools-section h3 {
+            color: #e84393;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tools-section h3::before {
+            content: '✨';
+        }
+
+        .colors-grid, .tools-grid, .decorations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 15px;
+        }
+
+        .color-btn, .tool-btn, .decoration-btn {
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .color-btn:hover, .tool-btn:hover, .decoration-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .color-btn.selected, .tool-btn.selected, .decoration-btn.selected {
+            transform: scale(1.2);
+            box-shadow: 0 0 0 4px #e84393, 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .color-btn::after, .tool-btn::after, .decoration-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .tool-btn, .decoration-btn {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .tool-btn.disabled, .decoration-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+        }
+
+        .action-btn.success {
+            background: linear-gradient(135deg, #55efc4, #00b894);
+            color: white;
+        }
+
+        .preview-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .preview-modal.active {
+            display: flex;
+        }
+
+        .preview-content {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            animation: scaleIn 0.3s ease;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .preview-hand {
+            width: 100%;
+            max-width: 300px;
+            margin: 20px auto;
+        }
+
+        .rating {
+            font-size: 2rem;
+            margin: 20px 0;
+        }
+
+        .score-earned {
+            font-size: 1.5rem;
+            color: #e84393;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes polishApply {
+            0% { height: 0; }
+            100% { height: 100%; }
+        }
+
+        .applying-polish {
+            animation: polishApply 0.5s ease-out forwards;
+        }
+
+        .tool-cursor {
+            position: fixed;
+            pointer-events: none;
+            font-size: 2rem;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .tool-cursor.active {
+            opacity: 1;
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 20px;
+            pointer-events: none;
+            animation: sparkleAnim 1s ease-out forwards;
+        }
+
+        @keyframes sparkleAnim {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
+            100% { transform: scale(0) rotate(360deg); opacity: 0; }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #55efc4, #00b894);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 1001;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .instructions {
+            background: rgba(255,255,255,0.8);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #fd79a8;
+            font-size: 0.95rem;
+            color: #636e72;
+        }
+
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ffeaa7 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .start-screen h1 {
+            font-size: 3rem;
+            color: #e84393;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .start-screen p {
+            font-size: 1.2rem;
+            color: #636e72;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .start-btn {
+            padding: 20px 60px;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(232, 67, 147, 0.4);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="start-screen" id="startScreen">
+        <h1>💅 可爱美甲工作室</h1>
+        <p>欢迎来到我的美甲工作室！为可爱的顾客们设计漂亮的指甲吧！<br>按照步骤完成美甲，获得高分！</p>
+        <button class="start-btn" onclick="startGame()">开始游戏 🎮</button>
+    </div>
+
+    <div class="game-container hidden" id="gameContainer">
+        <div class="header">
+            <h1>💅 可爱美甲工作室</h1>
+            <div class="score-board">
+                <span>💰 金币: <span id="coins">0</span></span>
+                <span>⭐ 分数: <span id="score">0</span></span>
+                <span>👥 顾客: <span id="customersServed">0</span></span>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="customer-panel">
+                <div class="customer-avatar" id="customerAvatar">👩</div>
+                <div class="customer-name" id="customerName">小美</div>
+                <div class="instructions" id="currentInstruction">
+                    欢迎！请先选择清洁工具来清洁指甲。
+                </div>
+                <div class="customer-request">
+                    <h3>🎨 顾客要求</h3>
+                    <div id="requestList">
+                        <div class="request-item">✨ 清洁指甲</div>
+                        <div class="request-item">✂️ 修剪形状</div>
+                        <div class="request-item">💧 涂底油</div>
+                        <div class="request-item">🎨 涂红色指甲油</div>
+                        <div class="request-item">💎 添加装饰品</div>
+                        <div class="request-item">✨ 涂亮油</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nail-studio">
+                <div class="steps-indicator">
+                    <div class="step active" data-step="clean">
+                        <span>🧼</span><br>清洁
+                    </div>
+                    <div class="step" data-step="shape">
+                        <span>✂️</span><br>修剪
+                    </div>
+                    <div class="step" data-step="base">
+                        <span>💧</span><br>底油
+                    </div>
+                    <div class="step" data-step="polish">
+                        <span>🎨</span><br>指甲油
+                    </div>
+                    <div class="step" data-step="decorate">
+                        <span>💎</span><br>装饰
+                    </div>
+                    <div class="step" data-step="top">
+                        <span>✨</span><br>亮油
+                    </div>
+                </div>
+
+                <div class="hand-container">
+                    <div class="hand" id="hand">
+                        <div class="finger finger-1">
+                            <div class="nail" data-finger="0">
+                                <div class="nail-polish" id="polish-0"></div>
+                                <div class="decorations-container" id="decorations-0"></div>
+                                <div class="top-coat"></div>
+                            </div>
+                        </div>
+                        <div class="finger finger-2">
+                            <div class="nail" data-finger="1">
+                                <div class="nail-polish" id="polish-1"></div>
+                                <div class="decorations-container" id="decorations-1"></div>
+                                <div class="top-coat"></div>
+                            </div>
+                        </div>
+                        <div class="finger finger-3">
+                            <div class="nail" data-finger="2">
+                                <div class="nail-polish" id="polish-2"></div>
+                                <div class="decorations-container" id="decorations-2"></div>
+                                <div class="top-coat"></div>
+                            </div>
+                        </div>
+                        <div class="finger finger-4">
+                            <div class="nail" data-finger="3">
+                                <div class="nail-polish" id="polish-3"></div>
+                                <div class="decorations-container" id="decorations-3"></div>
+                                <div class="top-coat"></div>
+                            </div>
+                        </div>
+                        <div class="finger finger-5">
+                            <div class="nail" data-finger="4">
+                                <div class="nail-polish" id="polish-4"></div>
+                                <div class="decorations-container" id="decorations-4"></div>
+                                <div class="top-coat"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn secondary" onclick="previewNails()">👀 预览</button>
+                    <button class="action-btn success" onclick="completeNail()">✅ 完成</button>
+                    <button class="action-btn primary" onclick="newCustomer()">👋 新顾客</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="tools-panel">
+            <div class="tools-section" id="toolsSection">
+                <h3>🔧 美甲工具</h3>
+                <div class="tools-grid">
+                    <button class="tool-btn" data-tool="clean" title="清洁指甲">🧼</button>
+                    <button class="tool-btn" data-tool="shape" title="修剪形状">✂️</button>
+                    <button class="tool-btn" data-tool="base" title="涂底油">💧</button>
+                    <button class="tool-btn" data-tool="top" title="涂亮油">✨</button>
+                </div>
+            </div>
+
+            <div class="tools-section" id="colorsSection">
+                <h3>🎨 指甲油颜色</h3>
+                <div class="colors-grid" id="colorsGrid">
+                    <button class="color-btn" data-color="#e74c3c" title="经典红"></button>
+                    <button class="color-btn" data-color="#e84393" title="玫瑰粉"></button>
+                    <button class="color-btn" data-color="#fd79a8" title="樱花粉"></button>
+                    <button class="color-btn" data-color="#9b59b6" title="优雅紫"></button>
+                    <button class="color-btn" data-color="#3498db" title="天空蓝"></button>
+                    <button class="color-btn" data-color="#00b894" title="薄荷绿"></button>
+                    <button class="color-btn" data-color="#fdcb6e" title="柠檬黄"></button>
+                    <button class="color-btn" data-color="#e17055" title="珊瑚橙"></button>
+                    <button class="color-btn" data-color="#2d3436" title="神秘黑"></button>
+                    <button class="color-btn" data-color="#ffffff" title="纯净白" style="border: 2px solid #ddd;"></button>
+                    <button class="color-btn" data-color="linear-gradient(45deg, #ff9a9e, #fecfef)" title="粉渐变"></button>
+                    <button class="color-btn" data-color="linear-gradient(45deg, #a18cd1, #fbc2eb)" title="紫渐变"></button>
+                </div>
+            </div>
+
+            <div class="tools-section" id="decorationsSection">
+                <h3>💎 装饰品</h3>
+                <div class="decorations-grid">
+                    <button class="decoration-btn" data-decoration="💎" title="钻石">💎</button>
+                    <button class="decoration-btn" data-decoration="⭐" title="星星">⭐</button>
+                    <button class="decoration-btn" data-decoration="🌸" title="樱花">🌸</button>
+                    <button class="decoration-btn" data-decoration="💖" title="爱心">💖</button>
+                    <button class="decoration-btn" data-decoration="✨" title="闪光">✨</button>
+                    <button class="decoration-btn" data-decoration="🦋" title="蝴蝶">🦋</button>
+                    <button class="decoration-btn" data-decoration="🌺" title="花朵">🌺</button>
+                    <button class="decoration-btn" data-decoration="🎀" title="蝴蝶结">🎀</button>
+                    <button class="decoration-btn" data-decoration="🌈" title="彩虹">🌈</button>
+                    <button class="decoration-btn" data-decoration="🍬" title="糖果">🍬</button>
+                    <button class="decoration-btn" data-decoration="🎨" title="调色盘">🎨</button>
+                    <button class="decoration-btn" data-decoration="💫" title="流星">💫</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="preview-modal" id="previewModal">
+        <div class="preview-content">
+            <h2>✨ 美甲预览 ✨</h2>
+            <div class="rating" id="previewRating">⭐⭐⭐⭐⭐</div>
+            <div class="score-earned" id="previewScore">预计得分: 100</div>
+            <div class="action-buttons">
+                <button class="action-btn secondary" onclick="closePreview()">继续修改</button>
+                <button class="action-btn success" onclick="confirmComplete()">确认完成</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+    <div class="tool-cursor" id="toolCursor"></div>
+
+    <script>
+        let gameState = {
+            coins: 0,
+            score: 0,
+            customersServed: 0,
+            currentStep: 'clean',
+            selectedTool: null,
+            selectedColor: null,
+            selectedDecoration: null,
+            nails: [
+                { clean: false, shaped: false, baseCoat: false, polishColor: null, decorations: [], topCoat: false },
+                { clean: false, shaped: false, baseCoat: false, polishColor: null, decorations: [], topCoat: false },
+                { clean: false, shaped: false, baseCoat: false, polishColor: null, decorations: [], topCoat: false },
+                { clean: false, shaped: false, baseCoat: false, polishColor: null, decorations: [], topCoat: false },
+                { clean: false, shaped: false, baseCoat: false, polishColor: null, decorations: [], topCoat: false }
+            ],
+            currentCustomer: null
+        };
+
+        const customers = [
+            { name: '小美', avatar: '👩', color: '#e74c3c', decoration: '💎' },
+            { name: '莉莉', avatar: '👧', color: '#fd79a8', decoration: '🌸' },
+            { name: '安娜', avatar: '👩‍🦰', color: '#9b59b6', decoration: '⭐' },
+            { name: '艾米', avatar: '👱‍♀️', color: '#3498db', decoration: '💖' },
+            { name: '小雅', avatar: '👩‍🦳', color: '#00b894', decoration: '🦋' },
+            { name: '小雨', avatar: '👩‍🦱', color: '#e17055', decoration: '🌺' },
+            { name: '小玲', avatar: '👩‍🦰', color: '#fdcb6e', decoration: '🎀' },
+            { name: '小悦', avatar: '👧', color: '#e84393', decoration: '🌈' }
+        ];
+
+        const steps = ['clean', 'shape', 'base', 'polish', 'decorate', 'top'];
+
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameContainer').classList.remove('hidden');
+            newCustomer();
+            initEventListeners();
+        }
+
+        function newCustomer() {
+            gameState.nails = [
+                { clean: false, shaped: false, baseCoat: false, polishColor: null, decorations: [], topCoat: false },
+                { clean: false, shaped: false, baseCoat: false, polishColor: null, decorations: [], topCoat: false },
+                { clean: false, shaped: false, baseCoat: false, polishColor: null, decorations: [], topCoat: false },
+                { clean: false, shaped: false, baseCoat: false, polishColor: null, decorations: [], topCoat: false },
+                { clean: false, shaped: false, baseCoat: false, polishColor: null, decorations: [], topCoat: false }
+            ];
+            
+            gameState.currentStep = 'clean';
+            gameState.selectedTool = null;
+            gameState.selectedColor = null;
+            gameState.selectedDecoration = null;
+
+            const randomCustomer = customers[Math.floor(Math.random() * customers.length)];
+            gameState.currentCustomer = randomCustomer;
+
+            document.getElementById('customerName').textContent = randomCustomer.name;
+            document.getElementById('customerAvatar').textContent = randomCustomer.avatar;
+
+            updateRequestList(randomCustomer);
+            resetNailsVisual();
+            updateStepIndicator();
+            updateInstruction('清洁指甲：选择🧼工具，然后点击每个指甲进行清洁。');
+
+            showNotification(`欢迎 ${randomCustomer.name}！🎉`);
+        }
+
+        function updateRequestList(customer) {
+            const colorNames = {
+                '#e74c3c': '红色',
+                '#e84393': '玫瑰粉',
+                '#fd79a8': '樱花粉',
+                '#9b59b6': '紫色',
+                '#3498db': '蓝色',
+                '#00b894': '薄荷绿',
+                '#fdcb6e': '黄色',
+                '#e17055': '珊瑚橙',
+                '#2d3436': '黑色',
+                '#ffffff': '白色'
+            };
+
+            const decorationNames = {
+                '💎': '钻石',
+                '⭐': '星星',
+                '🌸': '樱花',
+                '💖': '爱心',
+                '✨': '闪光',
+                '🦋': '蝴蝶',
+                '🌺': '花朵',
+                '🎀': '蝴蝶结',
+                '🌈': '彩虹',
+                '🍬': '糖果'
+            };
+
+            const requestList = document.getElementById('requestList');
+            const colorName = colorNames[customer.color] || '彩色';
+            const decorationName = decorationNames[customer.decoration] || '小饰品';
+
+            requestList.innerHTML = `
+                <div class="request-item" data-req="clean">🧼 清洁指甲</div>
+                <div class="request-item" data-req="shape">✂️ 修剪形状</div>
+                <div class="request-item" data-req="base">💧 涂底油</div>
+                <div class="request-item" data-req="polish">🎨 涂${colorName}指甲油</div>
+                <div class="request-item" data-req="decorate">💎 添加${decorationName}</div>
+                <div class="request-item" data-req="top">✨ 涂亮油</div>
+            `;
+        }
+
+        function resetNailsVisual() {
+            for (let i = 0; i < 5; i++) {
+                const nail = document.querySelector(`[data-finger="${i}"]`);
+                const polish = document.getElementById(`polish-${i}`);
+                const decorations = document.getElementById(`decorations-${i}`);
+                
+                nail.classList.remove('clean', 'shaped', 'base-coat', 'glossy');
+                polish.style.height = '0';
+                polish.style.background = '';
+                decorations.innerHTML = '';
+            }
+        }
+
+        function initEventListeners() {
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectTool(btn.dataset.tool));
+            });
+
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectColor(btn.dataset.color));
+            });
+
+            document.querySelectorAll('.decoration-btn').forEach(btn => {
+                btn.addEventListener('click', () => selectDecoration(btn.dataset.decoration));
+            });
+
+            document.querySelectorAll('.nail').forEach(nail => {
+                nail.addEventListener('click', (e) => handleNailClick(parseInt(e.currentTarget.dataset.finger)));
+            });
+
+            document.querySelectorAll('.step').forEach(step => {
+                step.addEventListener('click', () => {
+                    const stepName = step.dataset.step;
+                    if (canStepBeAccessed(stepName)) {
+                        gameState.currentStep = stepName;
+                        updateStepIndicator();
+                        updateInstructionForStep(stepName);
+                    }
+                });
+            });
+        }
+
+        function selectTool(tool) {
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelectorAll('.decoration-btn').forEach(btn => btn.classList.remove('selected'));
+
+            gameState.selectedTool = tool;
+            gameState.selectedColor = null;
+            gameState.selectedDecoration = null;
+
+            const btn = document.querySelector(`[data-tool="${tool}"]`);
+            if (btn) btn.classList.add('selected');
+
+            showToolCursor(tool === 'clean' ? '🧼' : tool === 'shape' ? '✂️' : tool === 'base' ? '💧' : '✨');
+        }
+
+        function selectColor(color) {
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelectorAll('.decoration-btn').forEach(btn => btn.classList.remove('selected'));
+
+            gameState.selectedTool = null;
+            gameState.selectedColor = color;
+            gameState.selectedDecoration = null;
+
+            const btn = document.querySelector(`[data-color="${color}"]`);
+            if (btn) btn.classList.add('selected');
+
+            hideToolCursor();
+        }
+
+        function selectDecoration(decoration) {
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelectorAll('.decoration-btn').forEach(btn => btn.classList.remove('selected'));
+
+            gameState.selectedTool = null;
+            gameState.selectedColor = null;
+            gameState.selectedDecoration = decoration;
+
+            const btn = document.querySelector(`[data-decoration="${decoration}"]`);
+            if (btn) btn.classList.add('selected');
+
+            showToolCursor(decoration);
+        }
+
+        function showToolCursor(icon) {
+            const cursor = document.getElementById('toolCursor');
+            cursor.textContent = icon;
+            cursor.classList.add('active');
+
+            document.onmousemove = (e) => {
+                cursor.style.left = e.clientX + 15 + 'px';
+                cursor.style.top = e.clientY + 15 + 'px';
+            };
+        }
+
+        function hideToolCursor() {
+            const cursor = document.getElementById('toolCursor');
+            cursor.classList.remove('active');
+            document.onmousemove = null;
+        }
+
+        function handleNailClick(fingerIndex) {
+            const nail = gameState.nails[fingerIndex];
+            const nailElement = document.querySelector(`[data-finger="${fingerIndex}"]`);
+            const polishElement = document.getElementById(`polish-${fingerIndex}`);
+
+            if (gameState.selectedTool === 'clean' && !nail.clean) {
+                nail.clean = true;
+                nailElement.classList.add('clean');
+                createSparkle(nailElement);
+                showNotification('指甲清洁完成！🧼');
+                checkStepCompletion();
+            }
+            else if (gameState.selectedTool === 'shape' && nail.clean && !nail.shaped) {
+                nail.shaped = true;
+                nailElement.classList.add('shaped');
+                createSparkle(nailElement);
+                showNotification('指甲修剪完成！✂️');
+                checkStepCompletion();
+            }
+            else if (gameState.selectedTool === 'base' && nail.shaped && !nail.baseCoat) {
+                nail.baseCoat = true;
+                nailElement.classList.add('base-coat');
+                createSparkle(nailElement);
+                showNotification('底油涂抹完成！💧');
+                checkStepCompletion();
+            }
+            else if (gameState.selectedColor && nail.baseCoat) {
+                nail.polishColor = gameState.selectedColor;
+                polishElement.style.background = gameState.selectedColor;
+                polishElement.style.height = '100%';
+                polishElement.classList.add('applying-polish');
+                setTimeout(() => polishElement.classList.remove('applying-polish'), 500);
+                createSparkle(nailElement);
+                showNotification('指甲油涂抹完成！🎨');
+                checkStepCompletion();
+            }
+            else if (gameState.selectedDecoration && nail.polishColor) {
+                if (nail.decorations.length < 3) {
+                    const deco = {
+                        type: gameState.selectedDecoration,
+                        x: Math.random() * 20 + 5,
+                        y: Math.random() * 20 + 5
+                    };
+                    nail.decorations.push(deco);
+                    addDecorationToNail(fingerIndex, deco);
+                    createSparkle(nailElement);
+                    showNotification('装饰品添加完成！💎');
+                    checkStepCompletion();
+                } else {
+                    showNotification('每个指甲最多只能加3个装饰品哦！');
+                }
+            }
+            else if (gameState.selectedTool === 'top' && nail.polishColor && !nail.topCoat) {
+                nail.topCoat = true;
+                nailElement.classList.add('glossy');
+                createSparkle(nailElement);
+                showNotification('亮油涂抹完成！✨');
+                checkStepCompletion();
+            }
+            else {
+                const msg = getErrorMessage(nail);
+                if (msg) showNotification(msg);
+            }
+
+            updateRequestStatus();
+        }
+
+        function getErrorMessage(nail) {
+            if (gameState.selectedTool === 'clean' && nail.clean) {
+                return '这个指甲已经清洁过了！';
+            }
+            if (gameState.selectedTool === 'shape') {
+                if (!nail.clean) return '请先清洁指甲！';
+                if (nail.shaped) return '这个指甲已经修剪过了！';
+            }
+            if (gameState.selectedTool === 'base') {
+                if (!nail.shaped) return '请先修剪指甲形状！';
+                if (nail.baseCoat) return '这个指甲已经涂过底油了！';
+            }
+            if (gameState.selectedColor) {
+                if (!nail.baseCoat) return '请先涂底油！';
+            }
+            if (gameState.selectedDecoration) {
+                if (!nail.polishColor) return '请先涂指甲油！';
+            }
+            if (gameState.selectedTool === 'top') {
+                if (!nail.polishColor) return '请先涂指甲油！';
+                if (nail.topCoat) return '这个指甲已经涂过亮油了！';
+            }
+            if (!gameState.selectedTool && !gameState.selectedColor && !gameState.selectedDecoration) {
+                return '请先选择一个工具或颜色！';
+            }
+            return null;
+        }
+
+        function addDecorationToNail(fingerIndex, deco) {
+            const container = document.getElementById(`decorations-${fingerIndex}`);
+            const decoElement = document.createElement('span');
+            decoElement.className = 'decoration-item';
+            decoElement.textContent = deco.type;
+            decoElement.style.left = deco.x + 'px';
+            decoElement.style.top = deco.y + 'px';
+            container.appendChild(decoElement);
+        }
+
+        function createSparkle(element) {
+            const rect = element.getBoundingClientRect();
+            for (let i = 0; i < 5; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.textContent = '✨';
+                sparkle.style.left = (rect.left + rect.width/2 + (Math.random() - 0.5) * 50) + 'px';
+                sparkle.style.top = (rect.top + rect.height/2 + (Math.random() - 0.5) * 50) + 'px';
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        }
+
+        function checkStepCompletion() {
+            const allClean = gameState.nails.every(n => n.clean);
+            const allShaped = gameState.nails.every(n => n.shaped);
+            const allBase = gameState.nails.every(n => n.baseCoat);
+            const allPolish = gameState.nails.every(n => n.polishColor);
+            const allDecorated = gameState.nails.every(n => n.decorations.length > 0);
+            const allTop = gameState.nails.every(n => n.topCoat);
+
+            if (allClean && gameState.currentStep === 'clean') {
+                advanceToNextStep('shape');
+                showNotification('太棒了！所有指甲都清洁了！✨');
+            } else if (allShaped && gameState.currentStep === 'shape') {
+                advanceToNextStep('base');
+                showNotification('完美！指甲形状修剪完成！✨');
+            } else if (allBase && gameState.currentStep === 'base') {
+                advanceToNextStep('polish');
+                showNotification('好的！底油全部涂完了！✨');
+            } else if (allPolish && gameState.currentStep === 'polish') {
+                advanceToNextStep('decorate');
+                showNotification('漂亮！指甲油涂好了！✨');
+            } else if (allDecorated && gameState.currentStep === 'decorate') {
+                advanceToNextStep('top');
+                showNotification('可爱！装饰品加好了！✨');
+            } else if (allTop && gameState.currentStep === 'top') {
+                showNotification('全部完成！可以点击完成按钮了！🎉');
+            }
+        }
+
+        function advanceToNextStep(nextStep) {
+            const currentStepIndex = steps.indexOf(gameState.currentStep);
+            const nextStepIndex = steps.indexOf(nextStep);
+            
+            if (nextStepIndex > currentStepIndex) {
+                const currentStepEl = document.querySelector(`[data-step="${gameState.currentStep}"]`);
+                currentStepEl.classList.add('completed');
+                currentStepEl.classList.remove('active');
+            }
+
+            gameState.currentStep = nextStep;
+            updateStepIndicator();
+            updateInstructionForStep(nextStep);
+        }
+
+        function canStepBeAccessed(stepName) {
+            const stepIndex = steps.indexOf(stepName);
+            
+            if (stepIndex === 0) return true;
+            
+            const prevStep = steps[stepIndex - 1];
+            return isStepCompleted(prevStep);
+        }
+
+        function isStepCompleted(step) {
+            switch(step) {
+                case 'clean': return gameState.nails.every(n => n.clean);
+                case 'shape': return gameState.nails.every(n => n.shaped);
+                case 'base': return gameState.nails.every(n => n.baseCoat);
+                case 'polish': return gameState.nails.every(n => n.polishColor);
+                case 'decorate': return gameState.nails.every(n => n.decorations.length > 0);
+                case 'top': return gameState.nails.every(n => n.topCoat);
+                default: return false;
+            }
+        }
+
+        function updateStepIndicator() {
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active', 'completed');
+            });
+
+            const currentStepIndex = steps.indexOf(gameState.currentStep);
+            for (let i = 0; i < currentStepIndex; i++) {
+                const stepEl = document.querySelector(`[data-step="${steps[i]}"]`);
+                if (isStepCompleted(steps[i])) {
+                    stepEl.classList.add('completed');
+                }
+            }
+
+            const currentStepEl = document.querySelector(`[data-step="${gameState.currentStep}"]`);
+            currentStepEl.classList.add('active');
+        }
+
+        function updateInstructionForStep(step) {
+            const instructions = {
+                'clean': '清洁指甲：选择🧼工具，然后点击每个指甲进行清洁。',
+                'shape': '修剪形状：选择✂️工具，然后点击每个指甲修剪成圆形。',
+                'base': '涂底油：选择💧工具，然后点击每个指甲涂上底油。',
+                'polish': '涂指甲油：选择下方的颜色，然后点击每个指甲涂上漂亮的颜色！',
+                'decorate': '添加装饰：选择下方的装饰品，然后点击每个指甲添加可爱的装饰（每个指甲最多3个）！',
+                'top': '涂亮油：选择✨工具，然后点击每个指甲涂上亮油，让美甲更有光泽！'
+            };
+            updateInstruction(instructions[step] || '继续完成你的美甲吧！');
+        }
+
+        function updateInstruction(text) {
+            document.getElementById('currentInstruction').innerHTML = text;
+        }
+
+        function updateRequestStatus() {
+            const allClean = gameState.nails.every(n => n.clean);
+            const allShaped = gameState.nails.every(n => n.shaped);
+            const allBase = gameState.nails.every(n => n.baseCoat);
+            const allPolish = gameState.nails.every(n => n.polishColor);
+            const allDecorated = gameState.nails.every(n => n.decorations.length > 0);
+            const allTop = gameState.nails.every(n => n.topCoat);
+
+            const requests = document.querySelectorAll('.request-item');
+            if (requests[0] && allClean) requests[0].classList.add('completed');
+            if (requests[1] && allShaped) requests[1].classList.add('completed');
+            if (requests[2] && allBase) requests[2].classList.add('completed');
+            if (requests[3] && allPolish) requests[3].classList.add('completed');
+            if (requests[4] && allDecorated) requests[4].classList.add('completed');
+            if (requests[5] && allTop) requests[5].classList.add('completed');
+        }
+
+        function calculateScore() {
+            let score = 0;
+            
+            const allClean = gameState.nails.every(n => n.clean);
+            const allShaped = gameState.nails.every(n => n.shaped);
+            const allBase = gameState.nails.every(n => n.baseCoat);
+            const allPolish = gameState.nails.every(n => n.polishColor);
+            const allDecorated = gameState.nails.every(n => n.decorations.length > 0);
+            const allTop = gameState.nails.every(n => n.topCoat);
+
+            if (allClean) score += 15;
+            if (allShaped) score += 15;
+            if (allBase) score += 15;
+            if (allPolish) score += 20;
+            if (allDecorated) score += 20;
+            if (allTop) score += 15;
+
+            if (gameState.currentCustomer) {
+                const customerColor = gameState.currentCustomer.color;
+                const customerDeco = gameState.currentCustomer.decoration;
+                
+                const matchingColor = gameState.nails.filter(n => 
+                    n.polishColor === customerColor
+                ).length;
+                
+                const matchingDeco = gameState.nails.filter(n => 
+                    n.decorations.some(d => d.type === customerDeco)
+                ).length;
+
+                if (matchingColor === 5) score += 20;
+                else if (matchingColor >= 3) score += 10;
+
+                if (matchingDeco === 5) score += 20;
+                else if (matchingDeco >= 3) score += 10;
+            }
+
+            return score;
+        }
+
+        function getRating(score) {
+            if (score >= 140) return '⭐⭐⭐⭐⭐';
+            if (score >= 110) return '⭐⭐⭐⭐';
+            if (score >= 80) return '⭐⭐⭐';
+            if (score >= 50) return '⭐⭐';
+            return '⭐';
+        }
+
+        function previewNails() {
+            const score = calculateScore();
+            const rating = getRating(score);
+            
+            document.getElementById('previewRating').textContent = rating;
+            document.getElementById('previewScore').textContent = `预计得分: ${score}`;
+            document.getElementById('previewModal').classList.add('active');
+        }
+
+        function closePreview() {
+            document.getElementById('previewModal').classList.remove('active');
+        }
+
+        function confirmComplete() {
+            closePreview();
+            completeNail();
+        }
+
+        function completeNail() {
+            const score = calculateScore();
+            const coins = Math.floor(score / 2);
+            
+            gameState.score += score;
+            gameState.coins += coins;
+            gameState.customersServed++;
+
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('coins').textContent = gameState.coins;
+            document.getElementById('customersServed').textContent = gameState.customersServed;
+
+            const rating = getRating(score);
+            showNotification(`恭喜！获得 ${score} 分 ${rating} 和 ${coins} 金币！🎉`);
+
+            setTimeout(() => {
+                if (confirm('太棒了！是否迎接下一位顾客？')) {
+                    newCustomer();
+                }
+            }, 1500);
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
